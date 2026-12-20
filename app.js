@@ -10,6 +10,7 @@ const subjects = {
 const grades = {
   e12: '초등 1~2학년', e34: '초등 3~4학년', e56: '초등 5~6학년',
   m13: '중등 1~3학년', h13: '고등 1~3학년',
+  thematic: '주제별 활동지',
 };
 const paths = {
   book: '<path d="M12 5.5c-2.8-2-5.5-2.2-9-1.4v14.6c3.5-.8 6.2-.6 9 1.4 2.8-2 5.5-2.2 9-1.4V4.1c-3.5-.8-6.2-.6-9 1.4Zm0 0v14.6M6 8.2l3 .3M15 8.5l3-.3"/>',
@@ -295,7 +296,7 @@ function render() {
   const firstPost = community && !state.grade && !state.subject && !terms.length;
   empty.append(
     element('h3', '', firstPost ? '아직 공개된 교사 자료가 없어요.' : '조건에 맞는 자료가 없어요.'),
-    element('p', '', firstPost ? '공유 자료 올리기에서 첫 자료를 공유해 보세요.' : '다른 학년군이나 교과를 선택하거나 검색어를 바꿔 보세요.'),
+    element('p', '', firstPost ? '공유 자료 올리기에서 첫 자료를 공유해 보세요.' : '다른 분류나 교과를 선택하거나 검색어를 바꿔 보세요.'),
   );
   if (firstPost) {
     const share = element('button', 'button button-green', '공유 자료 올리기');
@@ -375,7 +376,9 @@ async function loadShared() {
 
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = icon(node.dataset.icon); });
 const gradeFilter = el('grade-filter');
-gradeFilter.append(filterButton('전체 학년군', '', 'grade'));
+gradeFilter.append(filterButton('전체 자료', '', 'grade'));
+gradeFilter.append(element('p', 'grade-group', '주제별'));
+gradeFilter.append(filterButton(grades.thematic, 'thematic', 'grade'));
 for (const [school, keys] of [['초등', ['e12', 'e34', 'e56']], ['중등', ['m13']], ['고등', ['h13']]]) {
   gradeFilter.append(element('p', 'grade-group', school));
   for (const key of keys) gradeFilter.append(filterButton(grades[key], key, 'grade'));

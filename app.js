@@ -51,7 +51,7 @@ let officialFiles = [];
 
 function readOfficialFiles(entries, metadata) {
   const files = [];
-  for (const { id, filename: fileName, description, pages, previewPages, catalogId, edited } of entries) {
+  for (const { id, filename: fileName, description, pages, previewPages, catalogId, edited, hasPptx } of entries) {
     if (!/^(?:legacy-[0-9a-f]{16}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.test(id) || typeof fileName !== 'string') continue;
     const [gradeLabel, subjectLabel, ...titleParts] = fileName.replace(/\.pdf$/i, '').normalize('NFC').split('__');
     const grade = Object.keys(grades).find(key => grades[key] === gradeLabel);
@@ -68,7 +68,8 @@ function readOfficialFiles(entries, metadata) {
       images: selected.length ? undefined : legacyDetails?.images, previewPages: selected,
       description: typeof description === 'string' ? description : legacyDetails?.description,
       pages: Number.isSafeInteger(pages) && pages > 0 ? pages : legacyDetails?.pages,
-      id, grade, subject, title, pdf: officialOrigin + '/pdf/' + id });
+      id, grade, subject, title, pdf: officialOrigin + '/pdf/' + id,
+      pptx: hasPptx === true ? officialOrigin + '/pptx/' + id : undefined });
 
   }
   return files.sort((a, b) => Object.keys(grades).indexOf(a.grade) - Object.keys(grades).indexOf(b.grade)
@@ -100,6 +101,12 @@ function download(item) {
   } else {
     link.download = '';
   }
+  return link;
+}
+
+function downloadPptx(item) {
+  const link = action('편집용 PPTX 다운로드', 'download', 'secondary', item.pptx);
+  link.download = '';
   return link;
 }
 
@@ -160,7 +167,9 @@ async function openPdfDetails(item) {
   const link = action('PDF 열기', 'external', 'secondary', item.pdf);
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  el('detail-actions').replaceChildren(link, download(item));
+  const actions = [link, download(item)];
+  if (item.pptx) actions.push(downloadPptx(item));
+  el('detail-actions').replaceChildren(...actions);
   el('details').showModal();
   try {
     const selected = item.previewPages?.length ? item.previewPages : [1, 2];
@@ -249,6 +258,7 @@ function card(item) {
     actions.append(preview);
   }
   actions.append(download(item));
+  if (item.pptx) actions.append(downloadPptx(item));
   body.append(actions);
   card.append(body);
   return card;

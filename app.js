@@ -360,6 +360,17 @@ function parseIssue(issue) {
   };
 }
 
+// Only request Auto ads once approved teaching materials are available.
+function loadBoardAds() {
+  const client = document.querySelector('meta[name="google-adsense-account"]')?.content;
+  if (!client || document.querySelector('script[src*="adsbygoogle.js"]')) return;
+  const script = document.createElement('script');
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + client;
+  document.head.append(script);
+}
+
 async function loadShared() {
   try {
     const url = new URL('https://api.github.com/repos/' + repository + '/issues');
@@ -376,6 +387,7 @@ async function loadShared() {
       page += 1;
     }
     state.shared = shared;
+    if (shared.length) loadBoardAds();
   } catch {
     state.error = true;
   } finally {
